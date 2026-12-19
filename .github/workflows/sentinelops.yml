@@ -21,3 +21,15 @@ jobs:
           python -c 'from evaluate import evaluate; r=evaluate(); print(r); assert r["top1_correct"] == r["incidents"] and r["false_alarms"] == 0'
       - run: docker build -t sentinelops:ci .
       - run: docker run --rm sentinelops:ci demo --scenario database
+  publish:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v0.1.0 ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish verified snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.1.0 · Verified engineering reference" --notes "Reproducible engineering project. See the README for design trade-offs and scope. Validation run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

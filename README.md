@@ -90,7 +90,7 @@ The adapter is implementation code, but no live Prometheus endpoint was provided
 - Prometheus adapter is batch-oriented; a production ingestion layer would need streaming, late-event handling, missing-data policy and drift monitoring.
 - SQLite records state and transitions; a process crash in RUNNING needs human reconciliation. No arbitrary commands or automatic retries.
 - Before a real deployment, validate model drift, false alarms, blast radius, rollout health and SLOs against representative data; restrict cluster identity and use policy review.
-- Container and live cluster execution are optional, not verified here. The project is a reproducible portfolio lab, not employer experience.
+- [Verified CI run](https://github.com/ppsudipta/sentinelops/actions/runs/50505856810) built the container and ran the database scenario. Live cluster remediation remains unverified. The project is a reproducible portfolio lab, not employer experience.
 
 ## Project files
 
@@ -105,3 +105,7 @@ The adapter is implementation code, but no live Prometheus endpoint was provided
 | tests/ | Offline behavior and safety tests |
 | deploy/lab.yaml | Disposable Kubernetes targets |
 | Dockerfile | Non-root local analysis container |
+
+## Decision record
+
+Keep diagnosis separate from execution. A ranked hypothesis cannot authorize a restart. Human approval and a restricted kind context reduce the scope of accidental changes at the cost of slower intervention.
